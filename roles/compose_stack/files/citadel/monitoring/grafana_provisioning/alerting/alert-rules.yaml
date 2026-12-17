@@ -1,0 +1,911 @@
+apiVersion: 1
+groups:
+    - orgId: 1
+      name: Backups
+      folder: Host Health
+      interval: 10m
+      rules:
+        - uid: infra-backup-stale
+          title: Borg Backup Stale
+          condition: C
+          data:
+            - refId: A
+              relativeTimeRange:
+                from: 600
+                to: 0
+              datasourceUid: ce5xfl9mkiwaoe
+              model:
+                columns:
+                    - selector: name
+                      text: name
+                      type: string
+                    - selector: age_seconds
+                      text: age_seconds
+                      type: number
+                datasource:
+                    type: yesoreyeram-infinity-datasource
+                    uid: ce5xfl9mkiwaoe
+                filterExpression: name =~ "borgmatic|rsnapshot"
+                format: table
+                intervalMs: 1000
+                maxDataPoints: 43200
+                parser: backend
+                refId: A
+                root_selector: tiers
+                source: url
+                type: json
+                url: http://192.168.1.88:8000/api/w/test/jobs/run_wait_result/p/f/Cams_Homelab/backups/get_backup_freshness
+                url_options:
+                    method: GET
+            - refId: B
+              queryType: expression
+              datasourceUid: __expr__
+              model:
+                datasource:
+                    type: __expr__
+                    uid: __expr__
+                expression: A
+                intervalMs: 1000
+                maxDataPoints: 43200
+                reducer: last
+                refId: B
+                type: reduce
+            - refId: C
+              datasourceUid: __expr__
+              model:
+                conditions:
+                    - evaluator:
+                        params:
+                            - 93600
+                        type: gt
+                      operator:
+                        type: and
+                      query:
+                        params: []
+                      reducer:
+                        params: []
+                        type: last
+                      type: query
+                datasource:
+                    type: __expr__
+                    uid: __expr__
+                expression: B
+                intervalMs: 1000
+                maxDataPoints: 43200
+                refId: C
+                type: threshold
+          dashboardUid: ""
+          panelId: 0
+          noDataState: NoData
+          execErrState: Error
+          for: 30m
+          annotations:
+            description: 'Backup tier {{ index $labels "name" }} has not completed for over 26h (age {{ humanizeDuration $values.B.Value }}). Source: the Windmill get_backup_freshness job, which reads the archive mtime on gastown — so this reflects a real archive on the NAS, not just a borgmatic exit code. Cross-check the "Homelab Backups" dashboard and /var/log/borgmatic.log on citadel.'
+            summary: 'Borg backup stale: {{ index $labels "name" }} last ran {{ humanizeDuration $values.B.Value }} ago'
+          labels:
+            severity: critical
+          isPaused: false
+          notification_settings:
+            receiver: ntfy - Citadel Events
+    - orgId: 1
+      name: Host Health
+      folder: Host Health
+      interval: 1m
+      rules:
+        - uid: citadel-cpu-sust
+          title: Citadel Host CPU Sustained High
+          condition: C
+          data:
+            - refId: A
+              relativeTimeRange:
+                from: 600
+                to: 0
+              datasourceUid: be2nsfdg6bthcd
+              model:
+                datasource:
+                    type: prometheus
+                    uid: be2nsfdg6bthcd
+                editorMode: code
+                expr: (1 - avg by (instance)(rate(node_cpu_seconds_total{mode="idle",instance="citadel"}[5m]))) * 100
+                instant: true
+                intervalMs: 1000
+                maxDataPoints: 43200
+                range: false
+                refId: A
+            - refId: B
+              queryType: expression
+              datasourceUid: __expr__
+              model:
+                datasource:
+                    type: __expr__
+                    uid: __expr__
+                expression: A
+                intervalMs: 1000
+                maxDataPoints: 43200
+                reducer: last
+                refId: B
+                type: reduce
+            - refId: C
+              datasourceUid: __expr__
+              model:
+                conditions:
+                    - evaluator:
+                        params:
+                            - 85
+                        type: gt
+                      operator:
+                        type: and
+                      query:
+                        params: []
+                      reducer:
+                        params: []
+                        type: last
+                      type: query
+                datasource:
+                    type: __expr__
+                    uid: __expr__
+                expression: B
+                intervalMs: 1000
+                maxDataPoints: 43200
+                refId: C
+                type: threshold
+          dashboardUid: ""
+          panelId: 0
+          noDataState: OK
+          execErrState: Error
+          for: 2h
+          annotations:
+            description: citadel ({{ index $labels "instance" }}) host CPU busy % is {{ index $values "B" }}%, sustained above 85% for 2h. Check per-container CPU in cadvisor (container_cpu_usage_seconds_total) to attribute the load.
+            summary: citadel host CPU has been above 85% for 2h
+          labels:
+            host: citadel
+            severity: warning
+          isPaused: false
+          notification_settings:
+            receiver: ntfy - Citadel Events
+    - orgId: 1
+      name: Infra Health
+      folder: Host Health
+      interval: 1m
+      rules:
+        - uid: infra-target-down
+          title: Prometheus Target Down
+          condition: C
+          data:
+            - refId: A
+              relativeTimeRange:
+                from: 600
+                to: 0
+              datasourceUid: be2nsfdg6bthcd
+              model:
+                datasource:
+                    type: prometheus
+                    uid: be2nsfdg6bthcd
+                editorMode: code
+                expr: up
+                instant: true
+                intervalMs: 1000
+                maxDataPoints: 43200
+                range: false
+                refId: A
+            - refId: B
+              queryType: expression
+              datasourceUid: __expr__
+              model:
+                datasource:
+                    type: __expr__
+                    uid: __expr__
+                expression: A
+                intervalMs: 1000
+                maxDataPoints: 43200
+                reducer: last
+                refId: B
+                type: reduce
+            - refId: C
+              datasourceUid: __expr__
+              model:
+                conditions:
+                    - evaluator:
+                        params:
+                            - 0.5
+                        type: lt
+                      operator:
+                        type: and
+                      query:
+                        params: []
+                      reducer:
+                        params: []
+                        type: last
+                      type: query
+                datasource:
+                    type: __expr__
+                    uid: __expr__
+                expression: B
+                intervalMs: 1000
+                maxDataPoints: 43200
+                refId: C
+                type: threshold
+          dashboardUid: ""
+          panelId: 0
+          noDataState: Alerting
+          execErrState: Error
+          for: 5m
+          annotations:
+            description: Prometheus has been unable to scrape {{ index $labels "job" }} on {{ index $labels "instance" }} for >5m. If this alert itself cannot evaluate, Prometheus is down (see the DatasourceError alert).
+            summary: 'Target down: {{ index $labels "job" }} @ {{ index $labels "instance" }}'
+          labels:
+            severity: critical
+          isPaused: false
+          notification_settings:
+            receiver: ntfy - Citadel Events
+        - uid: infra-container-gone
+          title: Container Disappeared
+          condition: C
+          data:
+            - refId: A
+              relativeTimeRange:
+                from: 600
+                to: 0
+              datasourceUid: be2nsfdg6bthcd
+              model:
+                datasource:
+                    type: prometheus
+                    uid: be2nsfdg6bthcd
+                editorMode: code
+                expr: time() - max by (instance, name) (max_over_time(container_last_seen{container_label_notify_missing="true", name!=""}[1h]))
+                instant: true
+                intervalMs: 1000
+                maxDataPoints: 43200
+                range: false
+                refId: A
+            - refId: B
+              queryType: expression
+              datasourceUid: __expr__
+              model:
+                datasource:
+                    type: __expr__
+                    uid: __expr__
+                expression: A
+                intervalMs: 1000
+                maxDataPoints: 43200
+                reducer: last
+                refId: B
+                type: reduce
+            - refId: C
+              datasourceUid: __expr__
+              model:
+                conditions:
+                    - evaluator:
+                        params:
+                            - 300
+                        type: gt
+                      operator:
+                        type: and
+                      query:
+                        params: []
+                      reducer:
+                        params: []
+                        type: last
+                      type: query
+                datasource:
+                    type: __expr__
+                    uid: __expr__
+                expression: B
+                intervalMs: 1000
+                maxDataPoints: 43200
+                refId: C
+                type: threshold
+          noDataState: OK
+          execErrState: Error
+          for: 10m
+          annotations:
+            description: 'cAdvisor last saw container {{ index $labels "name" }} on {{ index $labels "instance" }} more than 5 minutes ago, and it has not come back for 10m. Normal redeploys keep the same container name and do not trip this. Auto-resolves ~1h after the container is intentionally removed. Opt-in: only containers labelled notify.missing=true are watched.'
+            summary: 'Container gone: {{ index $labels "name" }} on {{ index $labels "instance" }}'
+          labels:
+            severity: warning
+          isPaused: false
+          notification_settings:
+            receiver: ntfy - Citadel Events
+        - uid: infra-disk-warn
+          title: Disk Space Low (warning)
+          condition: C
+          data:
+            - refId: A
+              relativeTimeRange:
+                from: 600
+                to: 0
+              datasourceUid: be2nsfdg6bthcd
+              model:
+                datasource:
+                    type: prometheus
+                    uid: be2nsfdg6bthcd
+                editorMode: code
+                expr: node_filesystem_avail_bytes{fstype=~"ext4|xfs|btrfs|vfat|fuseblk"} / node_filesystem_size_bytes{fstype=~"ext4|xfs|btrfs|vfat|fuseblk"}
+                instant: true
+                intervalMs: 1000
+                maxDataPoints: 43200
+                range: false
+                refId: A
+            - refId: B
+              queryType: expression
+              datasourceUid: __expr__
+              model:
+                datasource:
+                    type: __expr__
+                    uid: __expr__
+                expression: A
+                intervalMs: 1000
+                maxDataPoints: 43200
+                reducer: last
+                refId: B
+                type: reduce
+            - refId: C
+              datasourceUid: __expr__
+              model:
+                conditions:
+                    - evaluator:
+                        params:
+                            - 0.05
+                            - 0.1
+                        type: within_range
+                      operator:
+                        type: and
+                      query:
+                        params: []
+                      reducer:
+                        params: []
+                        type: last
+                      type: query
+                datasource:
+                    type: __expr__
+                    uid: __expr__
+                expression: B
+                intervalMs: 1000
+                maxDataPoints: 43200
+                refId: C
+                type: threshold
+          dashboardUid: ""
+          panelId: 0
+          noDataState: OK
+          execErrState: Error
+          for: 15m
+          annotations:
+            description: '{{ index $labels "mountpoint" }} ({{ index $labels "fstype" }}) on {{ index $labels "instance" }} is below 10% free. Crit fires under 5%.'
+            summary: 'Disk <10% free: {{ index $labels "mountpoint" }} on {{ index $labels "instance" }}'
+          labels:
+            severity: warning
+          isPaused: false
+          notification_settings:
+            receiver: ntfy - Citadel Events
+        - uid: infra-disk-crit
+          title: Disk Space Critical
+          condition: C
+          data:
+            - refId: A
+              relativeTimeRange:
+                from: 600
+                to: 0
+              datasourceUid: be2nsfdg6bthcd
+              model:
+                datasource:
+                    type: prometheus
+                    uid: be2nsfdg6bthcd
+                editorMode: code
+                expr: node_filesystem_avail_bytes{fstype=~"ext4|xfs|btrfs|vfat|fuseblk"} / node_filesystem_size_bytes{fstype=~"ext4|xfs|btrfs|vfat|fuseblk"}
+                instant: true
+                intervalMs: 1000
+                maxDataPoints: 43200
+                range: false
+                refId: A
+            - refId: B
+              queryType: expression
+              datasourceUid: __expr__
+              model:
+                datasource:
+                    type: __expr__
+                    uid: __expr__
+                expression: A
+                intervalMs: 1000
+                maxDataPoints: 43200
+                reducer: last
+                refId: B
+                type: reduce
+            - refId: C
+              datasourceUid: __expr__
+              model:
+                conditions:
+                    - evaluator:
+                        params:
+                            - 0.05
+                        type: lt
+                      operator:
+                        type: and
+                      query:
+                        params: []
+                      reducer:
+                        params: []
+                        type: last
+                      type: query
+                datasource:
+                    type: __expr__
+                    uid: __expr__
+                expression: B
+                intervalMs: 1000
+                maxDataPoints: 43200
+                refId: C
+                type: threshold
+          dashboardUid: ""
+          panelId: 0
+          noDataState: OK
+          execErrState: Error
+          for: 5m
+          annotations:
+            description: '{{ index $labels "mountpoint" }} ({{ index $labels "fstype" }}) on {{ index $labels "instance" }} is below 5% free.'
+            summary: 'Disk <5% free: {{ index $labels "mountpoint" }} on {{ index $labels "instance" }}'
+          labels:
+            severity: critical
+          isPaused: false
+          notification_settings:
+            receiver: ntfy - Citadel Events
+        - uid: infra-container-still-missing
+          title: Container Still Missing
+          condition: C
+          data:
+            - refId: A
+              relativeTimeRange:
+                from: 604800
+                to: 0
+              datasourceUid: be2nsfdg6bthcd
+              model:
+                editorMode: code
+                expr: time() - max by (instance, name) (max_over_time(container_last_seen{container_label_notify_missing="true", container_label_com_docker_compose_oneoff="False", name!~"windmill-.*"}[7d]) or max_over_time(container_last_seen{container_label_notify_missing="true", container_label_com_docker_compose_oneoff="False", name=~"windmill-.*", instance!="warrig"}[7d]))
+                instant: true
+                intervalMs: 1000
+                maxDataPoints: 43200
+                range: false
+                refId: A
+            - refId: B
+              datasourceUid: __expr__
+              model:
+                expression: A
+                intervalMs: 1000
+                maxDataPoints: 43200
+                reducer: last
+                refId: B
+                type: reduce
+            - refId: C
+              datasourceUid: __expr__
+              model:
+                conditions:
+                    - evaluator:
+                        params:
+                            - 21600
+                        type: gt
+                      operator:
+                        type: and
+                      query:
+                        params: []
+                      reducer:
+                        params: []
+                        type: last
+                      type: query
+                expression: B
+                intervalMs: 1000
+                maxDataPoints: 43200
+                refId: C
+                type: threshold
+          noDataState: OK
+          execErrState: Error
+          annotations:
+            description: 'cAdvisor has not seen container {{ index $labels "name" }} on {{ index $labels "instance" }} for over 6h. Companion to Container Disappeared, which pings once and auto-resolves after 1h; this one keeps reminding daily for up to 7 days so a dead service can''t sit unnoticed (changedetection was down 32 days in 2026-08/10). If the removal was intentional, silence it in Grafana. Warrig''s on-demand Windmill containers are excluded. Only long-lived compose services (oneoff=False) are tracked; `docker compose run` one-offs and ad-hoc containers are ignored. Opt-in: only containers labelled notify.missing=true are watched.'
+            summary: 'Still missing: {{ index $labels "name" }} on {{ index $labels "instance" }}'
+          labels:
+            severity: warning
+          isPaused: false
+          notification_settings:
+            receiver: ntfy - Citadel Events
+            repeat_interval: 1d
+        - uid: infra-alloy-not-shipping
+          title: Alloy Not Shipping
+          condition: C
+          data:
+            - refId: A
+              relativeTimeRange:
+                from: 900
+                to: 0
+              datasourceUid: be2nsfdg6bthcd
+              model:
+                expr: sum by (instance) (rate(loki_write_sent_entries_total{job="alloy"}[15m])) or (absent_over_time(alloy_build_info{job="alloy", instance="warrig"}[10m]) * 0) or (absent_over_time(alloy_build_info{job="alloy", instance="citadel"}[10m]) * 0)
+                instant: true
+                intervalMs: 1000
+                maxDataPoints: 43200
+                refId: A
+            - refId: B
+              datasourceUid: __expr__
+              model:
+                expression: A
+                intervalMs: 1000
+                maxDataPoints: 43200
+                reducer: last
+                refId: B
+                type: reduce
+            - refId: C
+              datasourceUid: __expr__
+              model:
+                conditions:
+                    - evaluator:
+                        params:
+                            - 0.001
+                        type: lt
+                      operator:
+                        type: and
+                      query:
+                        params: []
+                      reducer:
+                        params: []
+                        type: last
+                      type: query
+                expression: B
+                intervalMs: 1000
+                maxDataPoints: 43200
+                refId: C
+                type: threshold
+          noDataState: Alerting
+          execErrState: Error
+          for: 15m
+          annotations:
+            description: alloy-journal on {{ index $labels "instance" }} has sent no log lines to Loki for 15m, or has stopped pushing its own metrics for 10m (value 0 either way). Container and journal logs from that host are not reaching Loki. Check `docker logs alloy-journal` on the host; a config change needs a container restart, not just a reload (single-file bind mount).
+            summary: Alloy on {{ index $labels "instance" }} is not shipping logs
+          labels:
+            severity: warning
+          isPaused: false
+          notification_settings:
+            receiver: ntfy - Citadel Events
+    - orgId: 1
+      name: BunkerWeb Canary
+      folder: Security Alerts
+      interval: 10s
+      rules:
+        - uid: bw-canary-path
+          title: BunkerWeb Canary Path
+          condition: C
+          data:
+            - refId: A
+              queryType: range
+              relativeTimeRange:
+                from: 60
+                to: 0
+              datasourceUid: ee2nshzgoqzuoa
+              model:
+                datasource:
+                    type: loki
+                    uid: ee2nshzgoqzuoa
+                editorMode: code
+                expr: |-
+                    sum by (client_ip) (
+                      count_over_time(
+                        {compose_service="bunkerweb"}
+                        |~ `"(GET|POST|HEAD|PUT|PATCH|DELETE) ([^"]*(/\.env|/\.git|/\.aws/|/\.s3cfg|/vendor/phpunit|eval-stdin\.php|/actuator/env|/actuator/heapdump|/cgi-bin/|etc/passwd|etc%2Fpasswd|/phpmyadmin|/phpMyAdmin|/shell\.php|/alfa\.php|/wso\.php|/c99\.php|/wp-login|/wp-admin|/wp-includes|/wp-content|/xmlrpc\.php|/_fragment\?|/_profiler/phpinfo|/(database|backup|dump|db)\.sql|/elmah\.axd|/\.svn/|/\.hg/|/\.bzr/|/\.DS_Store|/\.netrc|/\.npmrc|/\.pypirc|/\.docker/config|/\.dockercfg|/\.kube/config|/\.boto|/\.htpasswd|/\.pgpass|/\.my\.cnf|/secrets\.(json|ya?ml)|/credentials\.(json|ya?ml|ini)|/terraform\.tf(state|vars)|/\.claude/|/\.cursor/|/\.codex/|/\.gemini/|/\.anthropic/|/\.codeium/|/\.config/gcloud/|/\.azure/|/api/v1/namespaces/|/v2/_catalog)|/+(phpinfo|php_info\.php|info\.php))`
+                        !~ `"[A-Z]+ /\.fs/`
+                        | regexp `^\S+ (?P<client_ip>[0-9a-fA-F:.]+) - `
+                        | client_ip != ""
+                        | client_ip != "HOME_WAN_IP_REDACTED"
+                        [1m]
+                      )
+                    )
+                instant: true
+                intervalMs: 1000
+                maxDataPoints: 43200
+                queryType: range
+                refId: A
+            - refId: B
+              queryType: expression
+              datasourceUid: __expr__
+              model:
+                conditions:
+                    - evaluator:
+                        params:
+                            - 0
+                            - 0
+                        type: gt
+                      operator:
+                        type: and
+                      query:
+                        params: []
+                      reducer:
+                        params: []
+                        type: avg
+                      type: query
+                datasource:
+                    name: Expression
+                    type: __expr__
+                    uid: __expr__
+                expression: A
+                intervalMs: 1000
+                maxDataPoints: 43200
+                reducer: last
+                refId: B
+                type: reduce
+            - refId: C
+              datasourceUid: __expr__
+              model:
+                conditions:
+                    - evaluator:
+                        params:
+                            - 0
+                        type: gt
+                      operator:
+                        type: and
+                      query:
+                        params: []
+                      reducer:
+                        params: []
+                        type: last
+                      type: query
+                datasource:
+                    type: __expr__
+                    uid: __expr__
+                expression: B
+                intervalMs: 1000
+                maxDataPoints: 43200
+                refId: C
+                type: threshold
+          noDataState: OK
+          execErrState: OK
+          annotations:
+            summary: IP {{ $labels.client_ip }} requested a canary path (.env / .git / .aws / phpunit / actuator / cgi-bin / etc-passwd / phpmyadmin / web shell / wp-*). Nothing legitimate requests these. Escalated to a Cloudflare block immediately.
+          labels:
+            canary: "true"
+            pipeline: autoban
+            severity: critical
+          isPaused: false
+    - orgId: 1
+      name: BunkerWeb Security
+      folder: Security Alerts
+      interval: 5m
+      rules:
+        - uid: ffld3mw8aiakgf
+          title: BunkerWeb Persistent Offender
+          condition: C
+          data:
+            - refId: A
+              queryType: range
+              relativeTimeRange:
+                from: 3600
+                to: 0
+              datasourceUid: ee2nshzgoqzuoa
+              model:
+                datasource:
+                    type: loki
+                    uid: ee2nshzgoqzuoa
+                editorMode: code
+                expr: |-
+                    sum by (client_ip) (
+                      count_over_time(
+                        {compose_service="bunkerweb"}
+                        |= "is banned"
+                        | regexp "IP (?P<client_ip>[0-9.]+) is banned"
+                        | client_ip != ""
+                        | client_ip != "HOME_WAN_IP_REDACTED"
+                        [1h]
+                      )
+                    )
+                instant: true
+                intervalMs: 1000
+                maxDataPoints: 43200
+                queryType: range
+                refId: A
+            - refId: B
+              queryType: expression
+              datasourceUid: __expr__
+              model:
+                conditions:
+                    - evaluator:
+                        params:
+                            - 0
+                            - 0
+                        type: gt
+                      operator:
+                        type: and
+                      query:
+                        params: []
+                      reducer:
+                        params: []
+                        type: avg
+                      type: query
+                datasource:
+                    name: Expression
+                    type: __expr__
+                    uid: __expr__
+                expression: A
+                intervalMs: 1000
+                maxDataPoints: 43200
+                reducer: last
+                refId: B
+                type: reduce
+            - refId: C
+              datasourceUid: __expr__
+              model:
+                conditions:
+                    - evaluator:
+                        params:
+                            - 20
+                        type: gt
+                      operator:
+                        type: and
+                      query:
+                        params: []
+                      reducer:
+                        params: []
+                        type: last
+                      type: query
+                datasource:
+                    type: __expr__
+                    uid: __expr__
+                expression: B
+                intervalMs: 1000
+                maxDataPoints: 43200
+                refId: C
+                type: threshold
+          dashboardUid: 2d240888-f322-4986-9945-a2a2a3ced71c
+          panelId: 10
+          noDataState: OK
+          execErrState: KeepLast
+          for: 5m
+          annotations:
+            __dashboardUid__: 2d240888-f322-4986-9945-a2a2a3ced71c
+            __panelId__: "10"
+            description: BunkerWeb has been blocking IP {{ index $labels "client_ip" }} repeatedly. The IP generated {{ index $values "B" }} "is banned" log entries in the last hour, exceeding the threshold of 20. Auto-banning in Cloudflare.
+            summary: IP {{ index $labels "client_ip" }} hit {{ index $values "B" }} banned requests in 1h — escalating to Cloudflare block
+          labels:
+            pipeline: autoban
+            severity: critical
+          isPaused: false
+        - uid: bw-log-heartbeat
+          title: BunkerWeb Logs Missing
+          condition: C
+          data:
+            - refId: A
+              relativeTimeRange:
+                from: 600
+                to: 0
+              datasourceUid: be2nsfdg6bthcd
+              model:
+                expr: sum(sum_over_time(bunkerweb:responses:count1m[30m])) or vector(0)
+                instant: true
+                intervalMs: 1000
+                maxDataPoints: 43200
+                refId: A
+            - refId: B
+              datasourceUid: __expr__
+              model:
+                expression: A
+                intervalMs: 1000
+                maxDataPoints: 43200
+                reducer: last
+                refId: B
+                type: reduce
+            - refId: C
+              datasourceUid: __expr__
+              model:
+                conditions:
+                    - evaluator:
+                        params:
+                            - 1
+                        type: lt
+                expression: B
+                intervalMs: 1000
+                maxDataPoints: 43200
+                refId: C
+                type: threshold
+          noDataState: Alerting
+          execErrState: Error
+          for: 15m
+          annotations:
+            description: No BunkerWeb responses were recorded in the last 30 minutes (Loki recording rule bunkerweb:responses:count1m). Normal traffic is ~2,000/hour, so zero means the log pipeline broke, not that traffic stopped. Every auto-ban and canary alert evaluates as OK when data is missing (noDataState OK), so the ban pipeline is blind until this clears. Check the bunkerweb container's log driver and labels, Alloy on citadel, and the Loki ruler. Added 2026-11-17 after the pipeline went dark for 16 days unnoticed (Auto-Ban Canary Pressure Report 2026-10-31).
+            summary: BunkerWeb logs have stopped reaching Loki
+          labels:
+            pipeline: autoban
+            severity: critical
+          isPaused: false
+          notification_settings:
+            receiver: ntfy - Citadel Events
+    - orgId: 1
+      name: BunkerWeb Security Fast
+      folder: Security Alerts
+      interval: 1m
+      rules:
+        - uid: bw-burst-scanner
+          title: BunkerWeb Burst Scanner
+          condition: C
+          data:
+            - refId: A
+              queryType: range
+              relativeTimeRange:
+                from: 300
+                to: 0
+              datasourceUid: ee2nshzgoqzuoa
+              model:
+                datasource:
+                    type: loki
+                    uid: ee2nshzgoqzuoa
+                editorMode: code
+                expr: |-
+                    sum by (client_ip) (
+                      count_over_time(
+                        {compose_service="bunkerweb"}
+                        |= "is banned"
+                        | regexp "IP (?P<client_ip>[0-9.]+) is banned"
+                        | client_ip != ""
+                        | client_ip != "HOME_WAN_IP_REDACTED"
+                        [5m]
+                      )
+                    )
+                instant: true
+                intervalMs: 1000
+                maxDataPoints: 43200
+                queryType: range
+                refId: A
+            - refId: B
+              queryType: expression
+              datasourceUid: __expr__
+              model:
+                conditions:
+                    - evaluator:
+                        params:
+                            - 0
+                            - 0
+                        type: gt
+                      operator:
+                        type: and
+                      query:
+                        params: []
+                      reducer:
+                        params: []
+                        type: avg
+                      type: query
+                datasource:
+                    name: Expression
+                    type: __expr__
+                    uid: __expr__
+                expression: A
+                intervalMs: 1000
+                maxDataPoints: 43200
+                reducer: last
+                refId: B
+                type: reduce
+            - refId: C
+              datasourceUid: __expr__
+              model:
+                conditions:
+                    - evaluator:
+                        params:
+                            - 15
+                        type: gt
+                      operator:
+                        type: and
+                      query:
+                        params: []
+                      reducer:
+                        params: []
+                        type: last
+                      type: query
+                datasource:
+                    type: __expr__
+                    uid: __expr__
+                expression: B
+                intervalMs: 1000
+                maxDataPoints: 43200
+                refId: C
+                type: threshold
+          dashboardUid: ""
+          panelId: 0
+          noDataState: OK
+          execErrState: KeepLast
+          annotations:
+            description: Fast path. IP {{ index $labels "client_ip" }} generated {{ index $values "B" }} "is banned" log entries in the last 5 minutes, exceeding the burst threshold of 15. Auto-banning in Cloudflare.
+            summary: Burst scanner {{ index $labels "client_ip" }} — {{ index $values "B" }} banned requests in 5m, escalating to Cloudflare block
+          labels:
+            pipeline: autoban
+            severity: critical
+          isPaused: false
