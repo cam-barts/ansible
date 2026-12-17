@@ -15,7 +15,7 @@
     quiet: true
 
 # Some tracked files live in subdirectories of the stack dir (windmill's
-# garage/config/, plausible's clickhouse/, blaze's nginx/). Recreate them on
+# garage/config/, blaze's nginx/). Recreate them on
 # a wiped host before writing files; no mode is forced, so directories that
 # already exist are left as they are apart from ownership.
 - name: Ensure subdirectories for tracked files exist
