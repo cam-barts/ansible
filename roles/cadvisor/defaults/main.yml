@@ -37,11 +37,13 @@ cadvisor_docker_only: true
 # config_files...) from becoming a Prometheus label, which minted new series
 # on every recreate. The whitelist keeps the three labels anything queries:
 # compose project/service for grouping, and oneoff, which the Grafana
-# "Container Still Missing" alert filters on. 30s housekeeping (default 1s)
+# "Container Still Missing" alert filters on. notify.missing is the opt-in
+# label both container-gone alerts require (set it on a container to get
+# ntfy when it disappears). 30s housekeeping (default 1s)
 # matches the 15s scrape without sampling far faster than anyone reads.
 cadvisor_extra_args:
   - --store_container_labels=false
-  - --whitelisted_container_labels=com.docker.compose.project,com.docker.compose.service,com.docker.compose.oneoff
+  - --whitelisted_container_labels=com.docker.compose.project,com.docker.compose.service,com.docker.compose.oneoff,notify.missing
   - --housekeeping_interval=30s
 
 # Extra docker networks to attach (list of {name: ...}). Empty = default bridge.
