@@ -37,7 +37,7 @@ services:
   grafana:
     user: 1000:1000
     mem_limit: 1g
-    image: grafana/grafana:13.3.1
+    image: grafana/grafana:13.3.2
     container_name: grafana
     environment:
       # SQLite was in rollback-journal mode, so alert-rule writes blocked readers and
@@ -62,7 +62,7 @@ services:
     # Peaked at 715 MB of 1g; chunk_idle_period 2h / max_chunk_age 4h now hold
     # chunks in memory longer, so give it headroom.
     mem_limit: 2g
-    image: grafana/loki:3.7.10
+    image: grafana/loki:3.7.11
     container_name: loki
     restart: always
     # Never ship Loki's own logs through the loki driver (the daemon default):
@@ -79,6 +79,20 @@ services:
       - /home/nux/docker/monitoring/loki-rules/bunkerweb.yaml:/tmp/loki/rules/fake/bunkerweb.yaml:ro
     ports:
       - "3100:3100"
+
+  tempo:
+    user: 1000:1000
+    # Added 2026-11-24 for Quire traces (OTLP/HTTP from warrig) and Faro browser spans.
+    image: grafana/tempo:3.1.1
+    container_name: tempo
+    restart: always
+    mem_limit: 1g
+    command: -target=all -config.file=/etc/tempo.yaml
+    volumes:
+      - /home/nux/docker/monitoring/tempo.yaml:/etc/tempo.yaml:ro
+      - /home/nux/docker/monitoring/tempo_data:/var/tempo
+    ports:
+      - "4318:4318"
 
   autoheal:
     image: willfarrell/autoheal:latest
