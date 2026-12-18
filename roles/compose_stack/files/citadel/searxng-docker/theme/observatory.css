@@ -139,7 +139,7 @@
    direct-child form; descendant matching works with either layout.
    ========================================================================== */
 
-article.result:has(a.url_header[href^="https://bullet.coder.cam"]) {
+article.result:has(a.url_header[href^="https://quire.coder.cam"]) {
   --sb-accent: #ffaa00;
   border-left: 3px solid var(--sb-accent);
   padding-left: 0.75rem;
@@ -153,7 +153,7 @@ article.result:has(a.url_header[href^="https://bullet.coder.cam"]) {
 }
 
 /* "NOTE" tag before the title, so it reads as yours at a glance. */
-article.result:has(a.url_header[href^="https://bullet.coder.cam"]) h3::before {
+article.result:has(a.url_header[href^="https://quire.coder.cam"]) h3::before {
   content: "NOTE";
   display: inline-block;
   margin-right: 0.5em;
@@ -167,16 +167,16 @@ article.result:has(a.url_header[href^="https://bullet.coder.cam"]) h3::before {
   vertical-align: 0.14em;
 }
 
-/* The bullet.coder.cam URL line is noise once the badge says NOTE, so mute it
+/* The quire.coder.cam URL line is noise once the badge says NOTE, so mute it
    and drop the `.md` visual weight. */
-article.result:has(a.url_header[href^="https://bullet.coder.cam"]) .url_wrapper {
+article.result:has(a.url_header[href^="https://quire.coder.cam"]) .url_wrapper {
   opacity: 0.65;
 }
 
 /* Light style needs a softer wash to stay readable. */
-:root.theme-light article.result:has(a.url_header[href^="https://bullet.coder.cam"]),
+:root.theme-light article.result:has(a.url_header[href^="https://quire.coder.cam"]),
 :root:not(.theme-dark):not(.theme-black):not(.theme-auto)
-  article.result:has(a.url_header[href^="https://bullet.coder.cam"]) {
+  article.result:has(a.url_header[href^="https://quire.coder.cam"]) {
   background-image: linear-gradient(
     90deg,
     rgba(255, 170, 0, 0.16) 0%,
