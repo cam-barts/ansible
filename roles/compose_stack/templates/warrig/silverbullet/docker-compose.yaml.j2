@@ -208,43 +208,6 @@ services:
       - "8391:8000"
 
   # ---------------------------------------------------------------------
-  # Fast capture. A tiny PWA + write endpoint whose entire point is that it
-  # NEVER loads the space — SB's own client parses ~1MB of JS and indexes
-  # 24MB of markdown before it accepts a keystroke, which is unusable on a
-  # phone and gets worse as the space grows. This opens to a textarea in
-  # milliseconds, queues in IndexedDB, and PUTs each capture out of band as a
-  # NEW dated page (Inbox/<date>/<time>-<id>.md, SB's own Quick Note layout).
-  #
-  # Never edits an existing page: that's what keeps it clear of the `sb sync`
-  # conflict class. The client-supplied id makes the path deterministic, so a
-  # retried flush rewrites identical bytes — idempotent with no dedup store.
-  #
-  # Reaches SB in-network as silverbullet:3000, so the SB token never leaves
-  # the docker network and captures still land if BunkerWeb/Cloudflare are
-  # down. Public at https://capture.coder.cam behind USE_AUTH_BASIC.
-  # Zero-Dockerfile house pattern: stock uv image + PEP 723 header in main.py.
-  # ---------------------------------------------------------------------
-  capture:
-    image: ghcr.io/astral-sh/uv:python3.12-bookworm-slim
-    restart: unless-stopped
-    depends_on:
-      - silverbullet
-    environment:
-      - SB_URL=http://silverbullet:3000
-      - SB_AUTH_TOKEN=${SB_AUTH_TOKEN}
-      - CAPTURE_FOLDER=Inbox
-    volumes:
-      - ./capture:/app:ro
-      # Without this the container is UTC, so anything captured after 8pm EDT
-      # would file itself into tomorrow's dated folder. Same reason pdf-sidecar
-      # mounts it.
-      - /etc/localtime:/etc/localtime:ro
-    working_dir: /app
-    command: ["uv", "run", "--no-project", "/app/main.py"]
-    ports:
-      - "8392:8000"
-
-  # ---------------------------------------------------------------------
   # Podcast transcript search. Indexes MinusPod transcripts into the same
   # Meilisearch, one document per ~45s chunk so a hit deep-links to a
   # timestamp rather than to a 90-minute file. Shares the `nomic` embedder
