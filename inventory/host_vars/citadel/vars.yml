@@ -186,7 +186,7 @@ compose_stacks:
     files:
       - { src: citadel/monitoring/docker-compose.yml, dest: docker-compose.yml, mode: "0644" }
       - { src: citadel/monitoring/prometheus.yml.j2, dest: prometheus.yml, mode: "0640" }
-      - { src: citadel/monitoring/loki-rules/bunkerweb.yaml, dest: loki-rules/bunkerweb.yaml, mode: "0644" }
+      - { src: citadel/monitoring/loki-rules/bunkerweb.yaml.j2, dest: loki-rules/bunkerweb.yaml, mode: "0644" }
       - { src: citadel/monitoring/loki-config.yaml, dest: loki-config.yaml, mode: "0644" }
   portainer:
     files:
@@ -215,3 +215,4 @@ windmill_garage_rpc_secret: "{{ vault_windmill_garage_rpc_secret }}"
 windmill_garage_admin_token: "{{ vault_windmill_garage_admin_token }}"
 windmill_garage_webui_auth_user_pass: "{{ vault_windmill_garage_webui_auth_user_pass }}"
 searxng_metrics_password: "{{ vault_searxng_metrics_password }}"
+home_wan_ip: "{{ vault_home_wan_ip }}"

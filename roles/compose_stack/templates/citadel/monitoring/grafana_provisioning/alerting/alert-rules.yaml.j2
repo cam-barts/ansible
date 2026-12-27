@@ -1,3 +1,4 @@
+#jinja2: variable_start_string:'[%', variable_end_string:'%]'
 apiVersion: 1
 groups:
     - orgId: 1
@@ -589,7 +590,7 @@ groups:
                         !~ `"[A-Z]+ /\.fs/`
                         | regexp `^\S+ (?P<client_ip>[0-9a-fA-F:.]+) - `
                         | client_ip != ""
-                        | client_ip != "HOME_WAN_IP_REDACTED"
+                        | client_ip != "[% home_wan_ip %]"
                         [1m]
                       )
                     )
@@ -686,7 +687,7 @@ groups:
                         |= "is banned"
                         | regexp "IP (?P<client_ip>[0-9.]+) is banned"
                         | client_ip != ""
-                        | client_ip != "HOME_WAN_IP_REDACTED"
+                        | client_ip != "[% home_wan_ip %]"
                         [1h]
                       )
                     )
@@ -837,7 +838,7 @@ groups:
                         |= "is banned"
                         | regexp "IP (?P<client_ip>[0-9.]+) is banned"
                         | client_ip != ""
-                        | client_ip != "HOME_WAN_IP_REDACTED"
+                        | client_ip != "[% home_wan_ip %]"
                         [5m]
                       )
                     )
