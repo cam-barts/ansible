@@ -9,7 +9,7 @@
 # same as the rest of the Pi fleet: no loki teardown hazard).
 
 ntfy_server_image: binwiederhier/ntfy
-ntfy_server_version: v2.11.0
+ntfy_server_version: v2.39.0
 ntfy_server_container_name: ntfy
 ntfy_server_restart_policy: unless-stopped
 

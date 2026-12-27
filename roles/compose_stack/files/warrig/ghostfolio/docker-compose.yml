@@ -1,6 +1,7 @@
 services:
   ghostfolio:
-    image: ghostfolio/ghostfolio:3.57.0
+    image: ghostfolio/ghostfolio:3.109.0
+    stop_grace_period: 1m
     restart: unless-stopped
     # node PID 1 never reaps, so healthcheck curls pile up as zombies
     init: true
@@ -23,7 +24,7 @@ services:
       start_period: 30s
 
   postgres:
-    image: postgres:15.19-alpine
+    image: postgres:15.20-alpine
     restart: unless-stopped
     init: true
     env_file: .env
@@ -36,7 +37,7 @@ services:
       retries: 5
 
   redis:
-    image: redis:8.8.2-alpine
+    image: redis:8.12.2-alpine
     restart: unless-stopped
     init: true
     env_file: .env

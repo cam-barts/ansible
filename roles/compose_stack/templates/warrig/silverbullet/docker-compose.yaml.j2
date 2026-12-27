@@ -10,7 +10,7 @@ services:
     #
     # (The old cold-/space/.chrome-data caveat moved: profiles now live under
     # /data, see the multi-space note below.)
-    image: ghcr.io/silverbulletmd/silverbullet:2.12.0
+    image: ghcr.io/silverbulletmd/silverbullet:2.12.1
     restart: unless-stopped
     shm_size: '512m'
     # entrypoint: ["/sbin/tini", "--", "/entrypoint-wrapper.sh"]
@@ -57,7 +57,7 @@ services:
     # one boot, then removed so a future bump can't migrate the DB unbacked). Picks up the v1.27.0 fix for
     # every-40th-document embedding drops (meilisearch PR 5995). Pre-upgrade copy
     # of the data dir: /ssd/silverbullet-meili_data.v1.21-bak-2026-11-17.
-    image: getmeili/meilisearch:v1.56.2
+    image: getmeili/meilisearch:v1.60.2
     restart: unless-stopped
     # Added 2026-10-12, resized 2026-10-13. The original 2g was sized from
     # LOGICAL data size (~86 MB of document store plus ~143 MB of float32

@@ -8,6 +8,8 @@ services:
       - ./opnform_storage:/usr/share/nginx/html/storage:rw
     environment: &api-env
       APP_ENV: production
+      # 2.8.7+ defaults to sending visitor IPs to a third-party geolocation API
+      IP_LOCATION_PROVIDER: none
       # Database settings
       DB_HOST: db
       REDIS_HOST: redis

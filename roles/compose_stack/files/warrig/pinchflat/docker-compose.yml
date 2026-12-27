@@ -25,10 +25,11 @@ services:
     volumes:
       - ./config:/config
       - /home/nux/Videos/ytdl-sub/:/downloads
-      # yt-dlp scratch + PyInstaller extraction. Shares a filesystem with
+      # yt-dlp scratch + PyInstaller extraction. Used to share a filesystem with
       # /downloads, so yt-dlp's own finalising is a rename, not a copy, and
       # orphaned .part files stay off the container layer.
-      - /mnt/d/Videos/.pinchflat-tmp:/tmp/pinchflat
+      # On SSD since 2026-12-26: 2026.12+ requires mode 700 and NTFS ignores chmod.
+      - /ssd/pinchflat-tmp:/tmp/pinchflat
       # Download staging: fragments and the ffmpeg merge land on SSD instead of
       # the spinning NTFS library disk. Deliberately cross-filesystem.
       - /ssd/pinchflat-staging:/staging

@@ -5,7 +5,7 @@ services:
     user: 1000:1000
     # Pinned 2026-11-14 to the digest that was running (verified identical).
     # Bump deliberately: edit the tag, read the release notes, run the play.
-    image: prom/prometheus:v3.16.0
+    image: prom/prometheus:v3.17.0
     container_name: prometheus
     restart: always
     labels:
@@ -37,7 +37,7 @@ services:
   grafana:
     user: 1000:1000
     mem_limit: 1g
-    image: grafana/grafana:13.3.2
+    image: grafana/grafana:13.4.1
     container_name: grafana
     environment:
       # SQLite was in rollback-journal mode, so alert-rule writes blocked readers and
@@ -83,7 +83,7 @@ services:
   tempo:
     user: 1000:1000
     # Added 2026-11-24 for Quire traces (OTLP/HTTP from warrig) and Faro browser spans.
-    image: grafana/tempo:3.1.1
+    image: grafana/tempo:3.1.2
     container_name: tempo
     restart: always
     mem_limit: 1g

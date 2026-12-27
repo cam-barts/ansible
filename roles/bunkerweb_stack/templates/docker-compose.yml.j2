@@ -15,7 +15,7 @@ x-bw-env: &bw-env
 services:
   bunkerweb:
     # This is the name that will be used to identify the instance in the Scheduler
-    image: bunkerity/bunkerweb:1.6.15
+    image: bunkerity/bunkerweb:1.6.20
     ports:
       - "80:8080/tcp"
       - "443:8443/tcp"
@@ -40,7 +40,7 @@ services:
   # this looks like a clean exit 0 restart rather than a crash. See
   # reference-bunkerweb-scheduler-oom-restart-loop.
   bw-scheduler:
-    image: bunkerity/bunkerweb-scheduler:1.6.15
+    image: bunkerity/bunkerweb-scheduler:1.6.20
     mem_limit: 2g
     env_file:
       - bw-secrets.env
@@ -60,7 +60,7 @@ services:
       - bw-db
 
   bw-api:
-    image: bunkerity/bunkerweb-api:1.6.15
+    image: bunkerity/bunkerweb-api:1.6.20
     mem_limit: 512m
     restart: "unless-stopped"
     env_file:
@@ -78,7 +78,7 @@ services:
       - bw-db
 
   bw-ui:
-    image: bunkerity/bunkerweb-ui:1.6.15
+    image: bunkerity/bunkerweb-ui:1.6.20
     mem_limit: 512m
     env_file:
       - bw-secrets.env

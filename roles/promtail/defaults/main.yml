@@ -12,7 +12,7 @@ promtail_image: grafana/promtail
 # a config difference to docker_container) and never again drifts silently on
 # an upstream `latest` push. json-file log driver on the Pis, so that one
 # recreate is safe: see README.
-promtail_version: "3.6.8"
+promtail_version: "3.6.11"
 
 promtail_container_name: promtail
 promtail_restart_policy: unless-stopped

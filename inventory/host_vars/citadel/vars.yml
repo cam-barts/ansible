@@ -20,7 +20,7 @@ docker_daemon_config:
 # Values match the live container (roles/cadvisor/README.md): no published
 # port, scraped by name over monitoring_default, 512m, no --docker_only.
 cadvisor_image: ghcr.io/google/cadvisor
-cadvisor_version: v0.60.6
+cadvisor_version: v0.62.0
 cadvisor_memory: "512m"
 cadvisor_docker_only: false
 cadvisor_publish_port: false

@@ -40,7 +40,7 @@ services:
     # PINNED. Never use :latest here, and never v2.19.6 - Semaphore's tags are
     # non-monotonic and v2.19.6 migrates the schema to 2.20.1, which no shipping
     # release can read (github.com/semaphoreui/semaphore/issues/4125).
-    image: semaphoreui/semaphore:v2.19.8
+    image: semaphoreui/semaphore:v2.20.26
     volumes:
       # config.json lives here. Without this mount a container recreate makes
       # Semaphore regenerate access_key_encryption and every stored SSH key /

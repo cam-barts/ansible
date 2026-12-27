@@ -56,7 +56,7 @@ cadvisor_boot_fix: true
 # gcr.io stopped at v0.52.1; amd64 hosts take the ghcr.io releases (Phase 5,
 # 2026-11-16, once dockerd left the loki log driver).
 cadvisor_image: ghcr.io/google/cadvisor
-cadvisor_version: v0.60.6
+cadvisor_version: v0.62.0
 
 # --- borgmatic --------------------------------------------------------------
 # Per-host values for roles/borgmatic. Everything else (paths, ntfy, retention,

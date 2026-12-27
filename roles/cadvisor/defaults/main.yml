@@ -7,7 +7,7 @@
 # which publishes amd64/arm64 ONLY. The Pis are armv7 (32-bit armhf), so they
 # must stay on this gcr.io image. Override image+version per host for amd64.
 cadvisor_image: gcr.io/cadvisor/cadvisor
-cadvisor_version: v0.52.1
+cadvisor_version: v0.55.1
 cadvisor_container_name: cadvisor
 cadvisor_restart_policy: unless-stopped
 
