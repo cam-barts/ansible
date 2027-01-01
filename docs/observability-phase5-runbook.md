@@ -210,7 +210,7 @@ Same as step 2 with `inventory/host_vars/warrig/vars.yml` (`max-size: "50m"`,
 Recreate with a play where one exists:
 
 ```sh
-for s in alloy_journal ansible_semaphore atuin babybuddy bin blaze cyberchef dashy excalidraw \
+for s in alloy_journal ansible_semaphore atuin babybuddy bin blaze cyberchef dashy excaliself \
          flatnotes hoarder hoppscotch immich jellyfin kutt metube morss ollama_gpt pinchflat \
          pwndrop silverbullet speedtest string_is; do
   ansible-playbook playbooks/configure_compose_$s.yml --limit warrig -e compose_stack_recreate=always || break
