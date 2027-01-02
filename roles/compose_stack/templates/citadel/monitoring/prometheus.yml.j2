@@ -76,6 +76,15 @@ scrape_configs:
         labels:
           instance: citadel
 
+  # Snowflake shares wellerman's network, so cAdvisor can't see its traffic.
+  # Its *_bytes_total counters are really in KB (v2.15.5): multiply by 1000.
+  - job_name: snowflake
+    metrics_path: /internal/metrics
+    static_configs:
+      - targets: ['192.168.1.66:9999']
+        labels:
+          instance: wellerman
+
   - job_name: quire
     metrics_path: /metrics
     static_configs:

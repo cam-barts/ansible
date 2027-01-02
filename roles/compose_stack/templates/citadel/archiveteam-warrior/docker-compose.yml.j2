@@ -1,0 +1,20 @@
+# ArchiveTeam Warrior (https://github.com/ArchiveTeam/warrior-dockerfile).
+# On citadel because ArchiveTeam does not allow ARM. Its traffic must stay
+# clean: no VPN, proxy or DNS filtering, and Quad9 (9.9.9.9) reachable.
+# The settings below are the source of truth: the config is regenerated from
+# them whenever the container is recreated, which discards web UI changes.
+services:
+  archiveteam-warrior:
+    container_name: archiveteam-warrior
+    image: atdr.meo.ws/archiveteam/warrior-dockerfile:latest
+    restart: unless-stopped
+    ports:
+      - "8001:8001"
+    environment:
+      # Public leaderboard name; vaulted because this repo is public too. Letters
+      # and numbers only.
+      DOWNLOADER: {{ archiveteam_warrior_downloader }}
+      SELECTED_PROJECT: auto
+    # The image stops on SIGINT, which finishes the current items first. A
+    # hard kill loses them.
+    stop_grace_period: 5m

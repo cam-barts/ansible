@@ -1,1 +1,3 @@
 ---
+# TCP ports citadel's Prometheus may reach besides node_exporter (host_vars).
+ufw_citadel_extra_ports: []

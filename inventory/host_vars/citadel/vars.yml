@@ -179,6 +179,9 @@ compose_stacks:
       - { src: warrig/alloy-journal/docker-compose.yml, dest: docker-compose.yml, mode: "0644" }
       - { src: warrig/alloy-journal/config.alloy, dest: config.alloy, mode: "0644" }
       - { src: citadel/alloy-journal/.env, dest: .env, mode: "0644" }
+  archiveteam-warrior:
+    files:
+      - { src: citadel/archiveteam-warrior/docker-compose.yml.j2, dest: docker-compose.yml, mode: "0640" }
   changedetection:
     files:
       - { src: citadel/changedetection/docker-compose.yml, dest: docker-compose.yml, mode: "0644" }
@@ -216,3 +219,4 @@ windmill_garage_admin_token: "{{ vault_windmill_garage_admin_token }}"
 windmill_garage_webui_auth_user_pass: "{{ vault_windmill_garage_webui_auth_user_pass }}"
 searxng_metrics_password: "{{ vault_searxng_metrics_password }}"
 home_wan_ip: "{{ vault_home_wan_ip }}"
+archiveteam_warrior_downloader: "{{ vault_archiveteam_warrior_downloader }}"

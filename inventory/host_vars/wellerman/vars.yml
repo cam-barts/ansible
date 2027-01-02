@@ -5,6 +5,9 @@ ansible_become: true
 # truth under both `-i inventory/<file>` and `-i inventory/` directory mode.
 ansible_host: 192.168.1.66
 
+# snowflake-proxy's metrics, scraped by citadel.
+ufw_citadel_extra_ports: ["9999"]
+
 # --- compose stack tracking (roles/compose_stack) -------------------------
 # Byte-faithful catalog of this host's running compose stacks. Generated from
 # live captures 2026-08-19; secret values live in vault.yml alongside.
@@ -22,6 +25,11 @@ compose_stacks:
   portainer:
     files:
       - { src: wellerman/portainer/docker-compose.yml, dest: docker-compose.yml, mode: "0644" }
+  # Image is built on warrig and loaded by hand (no armv7 upstream image); the
+  # Dockerfile sits next to the compose file. pull: missing never pulls it.
+  snowflake-proxy:
+    files:
+      - { src: wellerman/snowflake-proxy/docker-compose.yml, dest: docker-compose.yml, mode: "0644" }
   wishthis:
     files:
       - { src: wellerman/wishthis/docker-compose.yml.j2, dest: docker-compose.yml, mode: "0640" }

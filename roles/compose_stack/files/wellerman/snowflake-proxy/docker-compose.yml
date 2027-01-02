@@ -1,0 +1,28 @@
+# Tor Snowflake proxy. Upstream ships no armv7 image, so it is cross-compiled
+# on warrig and loaded here by hand; the Dockerfile and the commands are next
+# to this file in the ansible repo. pull_policy: never keeps compose from
+# trying to pull a tag that exists only locally.
+services:
+  snowflake-proxy:
+    container_name: snowflake-proxy
+    image: snowflake-proxy:v2.15.5-armv7
+    pull_policy: never
+    restart: unless-stopped
+    # As upstream's compose file: WebRTC over a second NAT layer gets worse
+    # connectivity.
+    network_mode: host
+    # The default is unlimited clients; this Pi has 1 GB and no swap.
+    command:
+      - -capacity
+      - "20"
+      # Host networking hides its traffic from cAdvisor, so it reports its own at
+      # :9999/internal/metrics. ufw lets only citadel (and warrig) reach it.
+      - -metrics
+      - -metrics-address
+      - 0.0.0.0
+      # The traffic counters only move once per interval (default 1h). The stats
+      # logger writes a line each time, so it is off; the metrics replace it.
+      - -summary-interval
+      - 30s
+      - -disable-stats-logger
+    mem_limit: 192m
